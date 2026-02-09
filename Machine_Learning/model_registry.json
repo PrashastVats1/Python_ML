@@ -1,0 +1,11 @@
+{
+  "latest": "v1",
+  "versions": {
+    "v1": {
+      "filename": "models/titanic_pipeline_v1.pkl",
+      "created": "2025-06-04T16:00:00",
+      "accuracy": 0.78,
+      "description": "Random Forest pipeline with full preprocessing"
+    }
+  }
+}

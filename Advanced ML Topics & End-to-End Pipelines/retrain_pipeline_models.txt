@@ -1,0 +1,99 @@
+Step-by-Step: How to Retrain Models in Your Pipeline
+Let’s assume you already have:
+
+Cleaned dataset with the original features, including "Survived" target
+
+A preprocessing pipeline saved or defined
+
+A .pkl model file (titanic_pipeline.pkl) you want to update with a new model
+
+✅ 1. Load and Prepare the Cleaned Dataset
+python
+Copy
+Edit
+import pandas as pd
+
+# Load cleaned CSV (make sure 'Survived' is still present)
+df = pd.read_csv("cleaned_titanic_data.csv")
+
+# Define features and target
+X = df.drop("Survived", axis=1)
+y = df["Survived"]
+✅ 2. Split the Data (for training and testing)
+python
+Copy
+Edit
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+✅ 3. Define Your Preprocessing Pipeline (if not already saved)
+If you're starting from scratch:
+
+python
+Copy
+Edit
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.impute import SimpleImputer
+
+# Identify columns
+num_cols = ["Age", "Fare", "SibSp", "Parch"]
+cat_cols = ["Sex", "Embarked", "Pclass"]
+
+# Pipelines for numeric and categorical
+num_pipeline = Pipeline([
+    ("imputer", SimpleImputer(strategy="median")),
+    ("scaler", StandardScaler())
+])
+
+cat_pipeline = Pipeline([
+    ("imputer", SimpleImputer(strategy="most_frequent")),
+    ("encoder", OneHotEncoder(handle_unknown="ignore"))
+])
+
+# Combine into preprocessor
+preprocessor = ColumnTransformer([
+    ("num", num_pipeline, num_cols),
+    ("cat", cat_pipeline, cat_cols)
+])
+✅ 4. Plug in a New Model
+Here’s how to use a new classifier:
+
+python
+Copy
+Edit
+from sklearn.ensemble import RandomForestClassifier
+
+# Try a new model: you can swap this to DecisionTreeClassifier(), etc.
+model = RandomForestClassifier(max_depth=7, random_state=42)
+
+# Full pipeline
+from sklearn.pipeline import Pipeline
+
+pipeline = Pipeline([
+    ("preprocessor", preprocessor),
+    ("classifier", model)
+])
+✅ 5. Fit and Save the Pipeline
+python
+Copy
+Edit
+from joblib import dump
+
+pipeline.fit(X_train, y_train)
+
+# Save to a new file
+dump(pipeline, "model/titanic_pipeline_v2.pkl")
+You now have a retrained model using the same preprocessing steps and a new classifier — safely versioned and ready to deploy or evaluate.
+
+✅ 6. Load Later and Use
+python
+Copy
+Edit
+from joblib import load
+
+pipeline = load("model/titanic_pipeline_v2.pkl")
+y_pred = pipeline.predict(X_test)
